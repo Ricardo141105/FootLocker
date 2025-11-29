@@ -1,0 +1,74 @@
+@model List<FootLocker.Models.Product>
+@{
+    ViewData["Title"] = ViewBag.BrandName;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="main-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <h1>FOOT<span>LOCKER</span></h1>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/Home/Index" class="nav-item">Inicio</a>
+            <a href="/Home/Brand/nike" class="nav-item @(ViewBag.BrandName == "NIKE" ? "active" : "")">Nike</a>
+            <a href="/Home/Brand/adidas" class="nav-item @(ViewBag.BrandName == "ADIDAS" ? "active" : "")">Adidas</a>
+            <a href="/Home/Brand/puma" class="nav-item @(ViewBag.BrandName == "PUMA" ? "active" : "")">Puma</a>
+            <a href="/Home/Brand/converse" class="nav-item @(ViewBag.BrandName == "CONVERSE" ? "active" : "")">Converse</a>
+            <a href="/Home/Brand/newbalance" class="nav-item @(ViewBag.BrandName == "NEWBALANCE" ? "active" : "")">New Balance</a>
+            <a href="/Home/Brand/jordan" class="nav-item @(ViewBag.BrandName == "JORDAN" ? "active" : "")">Jordan</a>
+        </nav>
+        <div class="sidebar-footer">
+            <a href="/Account/Logout" class="logout-btn">Cerrar Sesión</a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="header">
+            <h2>@ViewBag.BrandName</h2>
+            <a href="/Cart/Index" class="cart-btn">
+                <span class="cart-icon">🛒</span>
+                <span class="cart-count" id="cartCount">0</span>
+            </a>
+        </header>
+
+        <section class="products-section">
+            <h3>Zapatillas @ViewBag.BrandName</h3>
+            <div class="products-grid">
+                @foreach (var product in Model)
+                {
+                    <div class="product-card">
+                        <div class="product-image">
+                            <img src="@product.Image" alt="@product.Name" onerror="this.src='/images/placeholder.jpg'" />
+                        </div>
+                        <div class="product-info">
+                            <span class="product-brand">@product.Brand.ToUpper()</span>
+                            <h4 class="product-name">@product.Name</h4>
+                            <p class="product-price">Bs @product.Price</p>
+                            <div class="product-sizes">
+                                <label>Talla:</label>
+                                <select class="size-select" data-product-id="@product.Id">
+                                    @foreach (var size in product.Sizes)
+                                    {
+                                        <option value="@size">@size</option>
+                                    }
+                                </select>
+                            </div>
+                            <button class="btn-add-cart" onclick="addToCart(@product.Id, this)">
+                                Añadir al Carrito
+                            </button>
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+    </main>
+</div>
+
+@section Scripts {
+    <script>
+        updateCartCount();
+    </script>
+}

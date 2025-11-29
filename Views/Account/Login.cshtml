@@ -1,0 +1,42 @@
+@model FootLocker.Models.LoginViewModel
+@{
+    ViewData["Title"] = "Iniciar Sesión";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="login-container">
+    <div class="login-box">
+        <div class="logo">
+            <h1>FOOT<span>LOCKER</span></h1>
+            <p>Bolivia</p>
+        </div>
+
+        <div class="tabs">
+            <a href="/Account/Login" class="tab active">Credenciales</a>
+            <a href="/Account/LoginOtp" class="tab">Código OTP</a>
+        </div>
+
+        <form method="post" asp-action="Login">
+            @if (ViewBag.Error != null)
+            {
+                <div class="error-message">@ViewBag.Error</div>
+            }
+
+            <div class="form-group">
+                <label for="Email">Correo Electrónico</label>
+                <input type="email" id="Email" name="Email" required placeholder="tu@email.com" />
+            </div>
+
+            <div class="form-group">
+                <label for="Password">Contraseña</label>
+                <input type="password" id="Password" name="Password" required placeholder="••••••••" />
+            </div>
+
+            <button type="submit" class="btn-primary">Iniciar Sesión</button>
+        </form>
+
+        <div class="login-links">
+            <a href="/Account/ForgotPassword">¿Olvidaste tu contraseña?</a>
+        </div>
+    </div>
+</div>

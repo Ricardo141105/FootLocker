@@ -1,0 +1,167 @@
+@model FootLocker.Models.CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var cart = ViewBag.Cart as List<FootLocker.Models.CartItem>;
+    var total = ViewBag.Total;
+}
+
+<div class="checkout-container">
+    <div class="checkout-box">
+        <div class="checkout-header">
+            <a href="/Cart/Index" class="back-link">← Volver al carrito</a>
+            <h1>Finalizar Compra</h1>
+        </div>
+
+        <form method="post" asp-action="ProcessPayment" id="checkoutForm">
+            <!-- Step 1: Personal Info -->
+            <div class="checkout-step" id="step1">
+                <h2>1. Datos Personales</h2>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="Name">Nombre Completo</label>
+                        <input type="text" id="Name" name="Name" required placeholder="Juan Pérez" />
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="Email">Correo Electrónico</label>
+                        <input type="email" id="Email" name="Email" required placeholder="tu@email.com" />
+                    </div>
+                    <div class="form-group">
+                        <label for="Phone">Número de Celular</label>
+                        <input type="tel" id="Phone" name="Phone" required placeholder="+591 70000000" />
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="Country">País</label>
+                        <select id="Country" name="Country" required>
+                            <option value="">Selecciona un país</option>
+                            <option value="Bolivia" selected>Bolivia</option>
+                            <option value="Peru">Perú</option>
+                            <option value="Argentina">Argentina</option>
+                            <option value="Chile">Chile</option>
+                            <option value="Colombia">Colombia</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="City">Ciudad</label>
+                        <input type="text" id="City" name="City" required placeholder="La Paz" />
+                    </div>
+                </div>
+
+                <button type="button" class="btn-primary" onclick="showStep2()">Continuar con el Pago</button>
+            </div>
+
+            <!-- Step 2: Payment -->
+            <div class="checkout-step hidden" id="step2">
+                <h2>2. Información de Pago</h2>
+
+                <div class="card-preview">
+                    <div class="visa-card">
+                        <div class="visa-logo">VISA</div>
+                        <div class="card-number-preview" id="cardPreview">•••• •••• •••• ••••</div>
+                        <div class="card-details-preview">
+                            <span id="namePreview">NOMBRE</span>
+                            <span id="expiryPreview">MM/AA</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="CardNumber">Número de Tarjeta</label>
+                    <input type="text" id="CardNumber" name="CardNumber" required maxlength="19" placeholder="1234 5678 9012 3456" oninput="formatCardNumber(this)" />
+                </div>
+
+                <div class="form-group">
+                    <label for="CardName">Nombre en la Tarjeta</label>
+                    <input type="text" id="CardName" name="CardName" required placeholder="JUAN PEREZ" oninput="updateCardPreview()" />
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="ExpiryDate">Fecha de Vencimiento</label>
+                        <input type="text" id="ExpiryDate" name="ExpiryDate" required maxlength="5" placeholder="MM/AA" oninput="formatExpiry(this)" />
+                    </div>
+                    <div class="form-group">
+                        <label for="Cvv">CVV</label>
+                        <input type="text" id="Cvv" name="Cvv" required maxlength="3" placeholder="123" />
+                    </div>
+                </div>
+
+                <div class="order-summary">
+                    <h3>Resumen del Pedido</h3>
+                    @if (cart != null)
+                    {
+                        @foreach (var item in cart)
+                        {
+                            <div class="summary-item">
+                                <span>@item.Name (x@item.Quantity)</span>
+                                <span>Bs @(item.Price * item.Quantity)</span>
+                            </div>
+                        }
+                    }
+                    <div class="summary-total">
+                        <span>Total a Pagar:</span>
+                        <span>Bs @total</span>
+                    </div>
+                </div>
+
+                <div class="checkout-buttons">
+                    <button type="button" class="btn-secondary" onclick="showStep1()">Volver</button>
+                    <button type="submit" class="btn-primary">Pagar Bs @total</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function showStep2() {
+            // Validate step 1
+            var name = document.getElementById('Name').value;
+            var email = document.getElementById('Email').value;
+            var phone = document.getElementById('Phone').value;
+            var country = document.getElementById('Country').value;
+            var city = document.getElementById('City').value;
+
+            if (!name || !email || !phone || !country || !city) {
+                alert('Por favor completa todos los campos');
+                return;
+            }
+
+            document.getElementById('step1').classList.add('hidden');
+            document.getElementById('step2').classList.remove('hidden');
+        }
+
+        function showStep1() {
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step1').classList.remove('hidden');
+        }
+
+        function formatCardNumber(input) {
+            var value = input.value.replace(/\s/g, '').replace(/\D/g, '');
+            var formatted = value.match(/.{1,4}/g);
+            input.value = formatted ? formatted.join(' ') : '';
+            document.getElementById('cardPreview').textContent = input.value || '•••• •••• •••• ••••';
+        }
+
+        function formatExpiry(input) {
+            var value = input.value.replace(/\D/g, '');
+            if (value.length >= 2) {
+                input.value = value.substring(0, 2) + '/' + value.substring(2, 4);
+            }
+            document.getElementById('expiryPreview').textContent = input.value || 'MM/AA';
+        }
+
+        function updateCardPreview() {
+            var name = document.getElementById('CardName').value;
+            document.getElementById('namePreview').textContent = name.toUpperCase() || 'NOMBRE';
+        }
+    </script>
+}

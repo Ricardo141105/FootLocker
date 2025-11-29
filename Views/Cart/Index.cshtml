@@ -1,0 +1,83 @@
+@model List<FootLocker.Models.CartItem>
+@{
+    ViewData["Title"] = "Carrito";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="main-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <h1>FOOT<span>LOCKER</span></h1>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="/Home/Index" class="nav-item">Inicio</a>
+            <a href="/Home/Brand/nike" class="nav-item">Nike</a>
+            <a href="/Home/Brand/adidas" class="nav-item">Adidas</a>
+            <a href="/Home/Brand/puma" class="nav-item">Puma</a>
+            <a href="/Home/Brand/converse" class="nav-item">Converse</a>
+            <a href="/Home/Brand/newbalance" class="nav-item">New Balance</a>
+            <a href="/Home/Brand/jordan" class="nav-item">Jordan</a>
+        </nav>
+        <div class="sidebar-footer">
+            <a href="/Account/Logout" class="logout-btn">Cerrar Sesión</a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="header">
+            <h2>Mi Carrito</h2>
+            <a href="/Cart/Index" class="cart-btn">
+                <span class="cart-icon">🛒</span>
+                <span class="cart-count" id="cartCount">@Model.Sum(c => c.Quantity)</span>
+            </a>
+        </header>
+
+        <section class="cart-section">
+            @if (Model.Any())
+            {
+                <div class="cart-items">
+                    @foreach (var item in Model)
+                    {
+                        <div class="cart-item" data-product-id="@item.ProductId" data-size="@item.Size">
+                            <div class="cart-item-image">
+                                <img src="@item.Image" alt="@item.Name" onerror="this.src='/images/placeholder.jpg'" />
+                            </div>
+                            <div class="cart-item-info">
+                                <span class="cart-item-brand">@item.Brand.ToUpper()</span>
+                                <h4>@item.Name</h4>
+                                <p>Talla: @item.Size</p>
+                                <p class="cart-item-price">Bs @item.Price</p>
+                            </div>
+                            <div class="cart-item-quantity">
+                                <button class="qty-btn" onclick="updateQuantity(@item.ProductId, '@item.Size', @(item.Quantity - 1))">-</button>
+                                <span>@item.Quantity</span>
+                                <button class="qty-btn" onclick="updateQuantity(@item.ProductId, '@item.Size', @(item.Quantity + 1))">+</button>
+                            </div>
+                            <div class="cart-item-total">
+                                <p>Bs @(item.Price * item.Quantity)</p>
+                            </div>
+                            <button class="remove-btn" onclick="removeFromCart(@item.ProductId, '@item.Size')">×</button>
+                        </div>
+                    }
+                </div>
+
+                <div class="cart-summary">
+                    <div class="cart-total">
+                        <span>Total:</span>
+                        <span class="total-price">Bs @Model.Sum(c => c.Price * c.Quantity)</span>
+                    </div>
+                    <a href="/Cart/Checkout" class="btn-checkout">Proceder al Pago</a>
+                </div>
+            }
+            else
+            {
+                <div class="empty-cart">
+                    <p>Tu carrito está vacío</p>
+                    <a href="/Home/Index" class="btn-primary">Seguir Comprando</a>
+                </div>
+            }
+        </section>
+    </main>
+</div>

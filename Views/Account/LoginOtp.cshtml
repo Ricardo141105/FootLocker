@@ -1,0 +1,39 @@
+@model FootLocker.Models.OtpViewModel
+@{
+    ViewData["Title"] = "Login con OTP";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="login-container">
+    <div class="login-box">
+        <div class="logo">
+            <h1>FOOT<span>LOCKER</span></h1>
+            <p>Bolivia</p>
+        </div>
+
+        <div class="tabs">
+            <a href="/Account/Login" class="tab">Credenciales</a>
+            <a href="/Account/LoginOtp" class="tab active">Código OTP</a>
+        </div>
+
+        <form method="post" asp-action="LoginOtp">
+            @if (ViewBag.Error != null)
+            {
+                <div class="error-message">@ViewBag.Error</div>
+            }
+
+            <div class="form-group">
+                <label for="Code">Código OTP (6 dígitos)</label>
+                <input type="text" id="Code" name="Code" required maxlength="6" placeholder="000000" class="otp-input" />
+            </div>
+
+            <p class="otp-info">Ingresa el código de 6 dígitos enviado a tu teléfono o correo.</p>
+
+            <button type="submit" class="btn-primary">Verificar Código</button>
+        </form>
+
+        <div class="login-links">
+            <a href="/Account/Login">Volver a credenciales</a>
+        </div>
+    </div>
+</div>
